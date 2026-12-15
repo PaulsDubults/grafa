@@ -4,7 +4,6 @@ import { X, Upload, CheckCircle, Loader2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { base44 } from '@/api/base44Client';
 import { useI18n } from '@/lib/i18n';
 
 export default function ApplicationForm({ open, onClose, vacancyTitle }) {
@@ -13,22 +12,55 @@ export default function ApplicationForm({ open, onClose, vacancyTitle }) {
   const [cvFile, setCvFile] = useState(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState(false);
 
-  const handleSubmit = async (e) => {
+  // Sends to firmagrafa@gmail.com through FormSubmit. The CV goes as an attachment, which FormSubmit
+  // only accepts from a normal (non-AJAX) form post, so the browser moves to FormSubmit's thank-you page.
+  const handleSubmit = (e) => {
     e.preventDefault();
     setSending(true);
-    let cvUrl = '';
-    if (cvFile) {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file: cvFile });
-      cvUrl = file_url;
+    const fields = {
+      _subject: vacancyTitle
+        ? `Jauns pieteikums: ${vacancyTitle} — ${form.name}`
+        : `Jauns pieteikums nākotnes iespējām — ${form.name}`,
+      _replyto: form.email,
+      _template: 'table',
+      _captcha: 'false',
+      Vakance: vacancyTitle || 'Pieteikums nākotnes iespējām',
+      'Vārds, uzvārds': form.name,
+      'E-pasts': form.email,
+      Telefons: form.phone,
+      'Motivācijas vēstule': form.motivation,
+      Piezīmes: form.notes,
+    };
+    try {
+      const post = document.createElement('form');
+      post.method = 'POST';
+      post.action = 'https://formsubmit.co/firmagrafa@gmail.com';
+      post.enctype = 'multipart/form-data';
+      post.style.display = 'none';
+      Object.entries(fields).forEach(([name, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        post.appendChild(input);
+      });
+      if (cvFile) {
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.name = 'attachment';
+        const dt = new DataTransfer();
+        dt.items.add(cvFile);
+        fileInput.files = dt.files;
+        post.appendChild(fileInput);
+      }
+      document.body.appendChild(post);
+      post.submit();
+    } catch {
+      setSending(false);
+      setError(true);
     }
-    await base44.functions.invoke('sendJobApplication', {
-      ...form,
-      vacancyTitle: vacancyTitle || '',
-      cvUrl,
-    });
-    setSending(false);
-    setSent(true);
   };
 
   const handleClose = () => {
@@ -37,6 +69,7 @@ export default function ApplicationForm({ open, onClose, vacancyTitle }) {
       setForm({ name: '', email: '', phone: '', motivation: '', notes: '' });
       setCvFile(null);
       setSent(false);
+      setError(false);
     }, 300);
   };
 
@@ -113,6 +146,9 @@ export default function ApplicationForm({ open, onClose, vacancyTitle }) {
                   <Button type="submit" disabled={sending} className="relative bg-[#08233E] text-white hover:bg-[#08233E]/90 text-[13px] font-body tracking-[0.2em] uppercase px-12 h-14 transition-all duration-500 rounded-sm overflow-hidden group hover:shadow-[0_8px_32px_rgba(30,58,95,0.2)] w-full">
                     {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <span className="relative z-10">{t('careers.buttonSubmit')}</span>}
                   </Button>
+                  {error && (
+                    <p role="alert" className="text-[13px] font-body text-[#b4462f]">{t('careers.formErrorText')}</p>
+                  )}
                 </form>
               </>
             )}

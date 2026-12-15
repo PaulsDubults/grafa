@@ -140,6 +140,7 @@ export const translations = {
       placeholderMessage: "Jūsu ziņa",
       buttonSend: "Uzsākt sarunu",
       buttonSent: "Nosūtīts ✓",
+      errorText: "Neizdevās nosūtīt ziņu. Lūdzu, rakstiet uz firmagrafa@gmail.com vai zvaniet.",
       closingLine1: "Paldies, ka veltījāt laiku iepazīt SIA firma GRĀFA.",
       closingLine2: "Uz tikšanos!",
     },
@@ -230,6 +231,7 @@ export const translations = {
       buttonSubmit: "Nosūtīt pieteikumu",
       formSentTitle: "Paldies par pieteikumu!",
       formSentText: "Jūsu pieteikums ir veiksmīgi nosūtīts. Mēs sazināsimies ar Jums tuvākajā laikā.",
+      formErrorText: "Neizdevās nosūtīt pieteikumu. Lūdzu, sūtiet CV uz firmagrafa@gmail.com.",
     },
     servicePages: {
       back: "Atpakaļ",
@@ -387,6 +389,7 @@ export const translations = {
       placeholderMessage: "Ваше сообщение",
       buttonSend: "Начать разговор",
       buttonSent: "Отправлено ✓",
+      errorText: "Не удалось отправить сообщение. Пожалуйста, напишите на firmagrafa@gmail.com или позвоните.",
       closingLine1: "Спасибо, что уделили время знакомству с SIA firma GRĀFA.",
       closingLine2: "До встречи!",
     },
@@ -477,6 +480,7 @@ export const translations = {
       buttonSubmit: "Отправить заявку",
       formSentTitle: "Спасибо за заявку!",
       formSentText: "Ваша заявка успешно отправлена. Мы свяжемся с вами в ближайшее время.",
+      formErrorText: "Не удалось отправить заявку. Пожалуйста, отправьте CV на firmagrafa@gmail.com.",
     },
     servicePages: {
       back: "Назад",
