@@ -7,18 +7,37 @@ import { Button } from "@/components/ui/button";
 import TypewriterText from './TypewriterText';
 import { WatercolorStain, PaperTexture } from './Decorations';
 import { useI18n } from '@/lib/i18n';
+import { sendToEmail } from '@/lib/formsubmit';
 
 export default function ContactSection() {
   const { t } = useI18n();
   const [form, setForm] = useState({ company: '', name: '', phone: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
   const [typewriterDone, setTypewriterDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSent(true);
-    setTimeout(() => setSent(false), 3000);
-    setForm({ company: '', name: '', phone: '', email: '', message: '' });
+    setSending(true);
+    setError(false);
+    try {
+      await sendToEmail('firmagrafa@gmail.com', {
+        _subject: `Jauns pieteikums no mājaslapas – ${form.name}`,
+        _replyto: form.email,
+        Uzņēmums: form.company,
+        Vārds: form.name,
+        Telefons: form.phone,
+        'E-pasts': form.email,
+        Ziņa: form.message,
+      });
+      setSent(true);
+      setTimeout(() => setSent(false), 3000);
+      setForm({ company: '', name: '', phone: '', email: '', message: '' });
+    } catch {
+      setError(true);
+    }
+    setSending(false);
   };
 
   return (
@@ -100,12 +119,15 @@ export default function ContactSection() {
                   <label className="text-[10px] font-body text-[#08233E]/35 tracking-[0.15em] uppercase mb-1.5 block font-medium">{t('contact.labelMessage')}</label>
                   <Textarea placeholder={t('contact.placeholderMessage')} value={form.message} onChange={(e) => setForm({...form, message: e.target.value})} className="bg-[#FBF7F0]/50 border-[#e8e0d4]/60 text-[13px] font-body text-[#08233E] placeholder:text-[#08233E]/18 focus:border-[#C89B3C]/35 min-h-[90px] resize-none rounded-md" required />
                 </div>
-                <Button type="submit" className="bg-[#08233E] text-white hover:bg-[#08233E]/90 text-[11px] font-body tracking-[0.15em] uppercase px-7 h-10 rounded-sm w-full md:w-auto">
+                <Button type="submit" disabled={sending} className="bg-[#08233E] text-white hover:bg-[#08233E]/90 text-[11px] font-body tracking-[0.15em] uppercase px-7 h-10 rounded-sm w-full md:w-auto">
                   <span className="flex items-center gap-2">
                     <svg viewBox="0 0 20 20" fill="none" className="w-3.5 h-3.5"><path d="M10,2 C10,2 4,7 4,11 C4,15 7,18 10,18 C13,18 16,15 16,11 C16,7 10,2 10,2Z" stroke="currentColor" strokeWidth="1.2" fill="none"/></svg>
                     {sent ? t('contact.buttonSent') : t('contact.buttonSend')}
                   </span>
                 </Button>
+                {error && (
+                  <p role="alert" className="text-[12px] font-body text-[#b4462f]">{t('contact.errorText')}</p>
+                )}
               </form>
             </div>
           </motion.div>
